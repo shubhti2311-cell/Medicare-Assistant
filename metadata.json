@@ -1,0 +1,10 @@
+{
+  "name": "MediGuide AI",
+  "description": "A comprehensive health companion for medicine lookup, symptom checking, doctor locating, and emergency assistance.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "MedicalRecord": {
+      "title": "Medical Record",
+      "description": "Metadata for an uploaded medical document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique record ID" },
+        "userId": { "type": "string", "description": "Owner's Firebase Auth UID" },
+        "fileName": { "type": "string", "description": "Original name of the file" },
+        "fileUrl": { "type": "string", "description": "Firebase Storage download URL" },
+        "category": { 
+          "type": "string", 
+          "enum": ["Prescription", "Lab Report", "Scan", "Vaccination", "Other"],
+          "description": "Document category"
+        },
+        "uploadDate": { "type": "string", "format": "date-time", "description": "ISO timestamp of upload" },
+        "size": { "type": "number", "description": "File size in bytes" }
+      },
+      "required": ["userId", "fileName", "fileUrl", "category", "uploadDate"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Extended user information",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "role": { 
+          "type": "string",
+          "enum": ["caregiver", "dependent"],
+          "description": "User's role in the family circle"
+        },
+        "lastOnline": { "type": "string", "format": "date-time" },
+        "sosActive": { "type": "boolean" },
+        "canCaregiverEdit": { 
+          "type": "boolean",
+          "description": "Whether the linked caregiver can manage schedule/meds"
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "role"]
+    },
+    "MedicationAlarm": {
+      "title": "Medication Alarm",
+      "description": "Reminder for taking medication",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "medicineName": { "type": "string" },
+        "time": { "type": "string", "description": "HH:mm format" },
+        "active": { "type": "boolean" },
+        "lastTaken": { "type": "string", "format": "date-time", "description": "Last time this med was marked as taken" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "medicineName", "time", "active"]
+    },
+    "Connection": {
+      "title": "Connection",
+      "description": "Relationship between caregiver and dependent",
+      "type": "object",
+      "properties": {
+        "caregiverId": { "type": "string" },
+        "dependentId": { "type": "string" },
+        "dependentName": { "type": "string" },
+        "caregiverName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caregiverId", "dependentId"]
+    },
+    "InviteCode": {
+      "title": "Invite Code",
+      "description": "Temporary code for establishing a connection",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "dependentId": { "type": "string" },
+        "dependentName": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "dependentId", "expiresAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Medical visit record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "doctorName", "date"]
+    },
+    "MedicationComplianceLog": {
+      "title": "Medication Compliance Log",
+      "description": "Historical log of medication intake and missed doses",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "caregiverId": { "type": "string" },
+        "medicineName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "taken", "missed"] },
+        "timeDue": { "type": "string", "format": "date-time" },
+        "loggedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "medicineName", "status", "timeDue"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile information"
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": "MedicalRecord",
+      "description": "User-specific medical records"
+    },
+    "/alarms/{alarmId}": {
+      "schema": "MedicationAlarm",
+      "description": "Medication reminders"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Scheduled appointments"
+    },
+    "/connections/{connectionId}": {
+      "schema": "Connection",
+      "description": "Family links"
+    },
+    "/inviteCodes/{inviteId}": {
+      "schema": "InviteCode",
+      "description": "Family invite codes"
+    },
+    "/medication_logs/{logId}": {
+      "schema": "MedicationComplianceLog",
+      "description": "Logs for tracking medication compliance"
+    }
+  }
+}

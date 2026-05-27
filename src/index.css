@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@300;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-primary, "Plus Jakarta Sans"), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  /* Dynamic Theme Variables */
+  --color-brand-primary: var(--brand-primary, #2563eb);
+  --color-brand-secondary: var(--brand-secondary, #0369a1);
+  --color-brand-glow: var(--brand-glow, rgba(37, 99, 235, 0.4));
+  --color-emergency: #ef4444;
+  --color-success: #10b981;
+  --color-surface: var(--surface-bg, #f8fafc);
+  --color-card: var(--card-bg, #ffffff);
+  --color-border: var(--border-color, #f1f5f9);
+  --radius-custom: var(--app-radius, 2.5rem);
+  --border-width-custom: var(--app-border-width, 1px);
+}
+
+@layer base {
+  :root {
+    /* DEFAULT: CLINICAL MODERN */
+    --brand-primary: #2563eb;
+    --brand-secondary: #1d4ed8;
+    --brand-glow: rgba(37, 99, 235, 0.2);
+    --surface-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --border-color: #f1f5f9;
+    --app-radius: 2.5rem;
+    --app-border-width: 1px;
+    --font-primary: "Plus Jakarta Sans";
+  }
+
+  [data-vibe="brutalist"] {
+    --brand-primary: #2563eb;
+    --brand-secondary: #000000;
+    --brand-glow: rgba(0, 0, 0, 0.1);
+    --surface-bg: #ffffff;
+    --card-bg: #ffffff;
+    --border-color: #000000;
+    --app-radius: 0.5rem;
+    --app-border-width: 3px;
+    --font-primary: "JetBrains Mono";
+  }
+
+  [data-vibe="zen"] {
+    --brand-primary: #3d5a44;
+    --brand-secondary: #2d3e31;
+    --brand-glow: rgba(61, 90, 68, 0.1);
+    --surface-bg: #fdfcf7;
+    --card-bg: #ffffff;
+    --border-color: #e5e7eb;
+    --app-radius: 3rem;
+    --app-border-width: 1px;
+    --font-primary: "Cormorant Garamond";
+  }
+
+  [data-vibe="cyber"] {
+    --brand-primary: #6366f1;
+    --brand-secondary: #4f46e5;
+    --brand-glow: rgba(99, 102, 241, 0.4);
+    --surface-bg: #0f172a;
+    --card-bg: #1e293b;
+    --border-color: #334155;
+    --app-radius: 1.5rem;
+    --app-border-width: 1px;
+    --font-primary: "Space Grotesk";
+  }
+
+  /* Theme Overrides (Color sets) */
+  [data-theme="sunset"]:not([data-vibe="cyber"]) {
+    --brand-primary: #f97316;
+    --brand-glow: rgba(249, 115, 22, 0.2);
+    --surface-bg: #fffbf7;
+    --border-color: #ffedd5;
+  }
+
+  [data-theme="forest"]:not([data-vibe="cyber"]) {
+    --brand-primary: #059669;
+    --brand-glow: rgba(5, 150, 105, 0.2);
+    --surface-bg: #f0fdf4;
+    --border-color: #dcfce7;
+  }
+
+  [data-density="compact"] {
+    --app-radius: 1.25rem;
+  }
+
+  body {
+    @apply font-sans bg-surface text-slate-900 antialiased selection:bg-brand-glow selection:text-brand-primary transition-all duration-500;
+  }
+
+  [data-vibe="modern-sash"] {
+    --brand-primary: #3b82f6;
+    --brand-secondary: #2563eb;
+    --brand-glow: rgba(59, 130, 246, 0.15);
+    --surface-bg: #F8FAFC;
+    --card-bg: #ffffff;
+    --border-color: #F1F5F9;
+    --app-radius: 1.5rem;
+    --app-border-width: 1px;
+    --font-primary: "Plus Jakarta Sans";
+    
+    /* Bento Card Colors */
+    --card-med-bg: #EEF2FF;
+    --card-med-accent: #DBEAFE;
+    --card-app-bg: #F5F3FF;
+    --card-app-accent: #EDE9FE;
+    --card-vital-bg: #FFF1F2;
+    --card-vital-accent: #FFE4E6;
+    --card-alarm-bg: #FFFBEB;
+    --card-alarm-accent: #FEF3C7;
+    --card-vault-bg: #F0FDF4;
+    --card-vault-accent: #DCFCE7;
+    --card-care-bg: #ECFEFF;
+    --card-care-accent: #CFFAFE;
+  }
+
+  [data-vibe="modern-sash"] body {
+    @apply font-medium tracking-tight;
+  }
+
+  [data-vibe="cyber"] body, [data-theme="cyber"] body {
+    @apply text-slate-100;
+  }
+
+  [data-vibe="minimal"] {
+    --brand-primary: #1e293b;
+    --brand-secondary: #000000;
+    --brand-glow: rgba(0, 0, 0, 0.05);
+    --surface-bg: #ffffff;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --app-radius: 1rem;
+    --app-border-width: 2px;
+    --font-primary: "Plus Jakarta Sans";
+  }
+
+  [data-vibe="minimal"] body {
+    @apply font-medium;
+  }
+
+  [data-theme="cyber"] .text-slate-900, [data-vibe="cyber"] .text-slate-900 { @apply text-white; }
+  [data-theme="cyber"] .text-slate-700, [data-vibe="cyber"] .text-slate-700 { @apply text-slate-200; }
+  [data-theme="cyber"] .text-slate-500, [data-vibe="cyber"] .text-slate-500 { @apply text-slate-400; }
+  [data-theme="cyber"] .bg-white, [data-vibe="cyber"] .bg-white { @apply bg-slate-800; }
+  [data-theme="cyber"] .bg-slate-50, [data-vibe="cyber"] .bg-slate-50 { @apply bg-slate-900/50; }
+  [data-theme="cyber"] .border-slate-100, [data-vibe="cyber"] .border-slate-100 { @apply border-slate-700; }
+  [data-theme="cyber"] .border-slate-50, [data-vibe="cyber"] .border-slate-50 { @apply border-slate-700/50; }
+  [data-theme="cyber"] .glass-nav, [data-vibe="cyber"] .glass-nav { @apply bg-slate-900/80 border-slate-800; }
+}
+
+.theme-card {
+  @apply bg-card rounded-[--radius-custom] border-[--border-width-custom] border-border p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_var(--brand-glow)] transition-all duration-500;
+}
+
+.input-pill {
+  @apply bg-slate-50 border border-slate-100 px-5 py-4 rounded-2xl w-full text-sm outline-none focus:ring-4 focus:ring-brand-primary/5 focus:border-brand-primary/20 transition-all duration-300;
+}
+
+.icon-circle {
+  @apply w-10 h-10 bg-blue-50 text-brand-primary rounded-2xl flex items-center justify-center font-bold text-sm transition-colors duration-300;
+}
+
+.glass-nav {
+  @apply bg-white/80 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-50;
+}
+
+.btn-primary {
+  @apply bg-slate-900 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-slate-800 active:scale-[0.98] transition-all duration-300 shadow-lg shadow-slate-200;
+}
+
+.btn-secondary {
+  @apply bg-white border border-slate-200 text-slate-600 px-6 py-3 rounded-2xl font-bold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all duration-300;
+}
+
+@keyframes tada {
+  0% { transform: scale(1); }
+  10%, 20% { transform: scale(0.9) rotate(-3deg); }
+  30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+  40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.animate-tada {
+  animation: tada 1s ease-in-out infinite;
+  animation-delay: 2s;
+}
+
+/* Markdown Styles for AI Chat */
+.markdown-body ul {
+  @apply list-disc list-inside space-y-1 my-2;
+}
+.markdown-body ol {
+  @apply list-decimal list-inside space-y-1 my-2;
+}
+.markdown-body p {
+  @apply mb-2 leading-relaxed;
+}
+.markdown-body strong {
+  @apply font-black text-white underline decoration-white/30 underline-offset-2;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  @apply font-black uppercase tracking-tight mb-2 text-sm;
+}
+.markdown-body blockquote {
+  @apply border-l-4 border-white/20 pl-4 italic my-2;
+}
+.markdown-body code {
+  @apply bg-white/10 px-1.5 py-0.5 rounded font-mono text-xs;
+}
+
+

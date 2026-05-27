@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // Identity & Relationship Helpers
+    // To prevent identity spoofing, access is derived from explicit relationship documents
+    function isCaregiverFor(patientUid) {
+      return isSignedIn() && exists(/databases/$(database)/documents/connections/$(request.auth.uid + '_' + patientUid));
+    }
+    function isDependentOf(caregiverUid) {
+      return isSignedIn() && exists(/databases/$(database)/documents/connections/$(caregiverUid + '_' + request.auth.uid));
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Users Collection
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.uid == userId &&
+               data.email is string &&
+               data.role in ['patient', 'caregiver'] &&
+               data.displayName is string && data.displayName.size() <= 100;
+      }
+
+      // Read access: Self or linked caregiver
+      allow get: if isOwner(userId) || isCaregiverFor(userId);
+      
+      // List access: Specifically for invite code discovery or family links
+      // This forces the client to use a where clause on roles/inviteCodes
+      allow list: if isSignedIn() && (
+        resource.data.role == 'patient' || 
+        resource.data.caregiverId == request.auth.uid
+      );
+
+      allow create: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().keys().hasAll(['uid', 'email', 'role', 'displayName']);
+
+      allow update: if isOwner(userId) && (
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'role', 'sosActive', 'location', 
+          'canCaregiverEdit', 'lastOnline', 'updatedAt', 'inviteCode'
+        ])
+      );
+
+      // Subcollection: Medical Records Vault
+      match /records/{recordId} {
+        allow read: if isOwner(userId) || isCaregiverFor(userId);
+        allow create, update: if isOwner(userId) || isCaregiverFor(userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // 2. Alarms (Medication Reminders)
+    match /alarms/{alarmId} {
+      function isValidAlarm(data) {
+        return data.userId is string && 
+               data.medicineName is string && data.medicineName.size() <= 100 &&
+               data.time.matches('^[0-9]{2}:[0-9]{2}$');
+      }
+
+      allow read: if isSignedIn() && (isOwner(resource.data.userId) || isCaregiverFor(resource.data.userId));
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isCaregiverFor(resource.data.userId));
+      
+      allow create: if isOwner(incoming().userId) && isValidAlarm(incoming());
+      allow update: if (isOwner(existing().userId) || isCaregiverFor(existing().userId)) && (
+        // Allow full updates or targeted compliance updates
+        incoming().diff(existing()).affectedKeys().hasAny(['status', 'lastTaken', 'active', 'medicineName', 'time'])
+      );
+      allow delete: if isOwner(existing().userId);
+    }
+
+    // 3. Medication Logs (Compliance History)
+    match /medication_logs/{logId} {
+      allow read: if isSignedIn() && (isOwner(resource.data.patientId) || isCaregiverFor(resource.data.patientId));
+      allow list: if isSignedIn() && (resource.data.patientId == request.auth.uid || isCaregiverFor(resource.data.patientId));
+      
+      allow create: if isSignedIn() && (isOwner(incoming().patientId) || isCaregiverFor(incoming().patientId));
+      allow update: if isSignedIn() && (isOwner(existing().patientId) || isCaregiverFor(existing().patientId)) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['status', 'takenAt', 'loggedAt']);
+    }
+
+    // 4. Appointments
+    match /appointments/{appId} {
+      allow read, list: if isSignedIn() && (isOwner(resource.data.uid) || isCaregiverFor(resource.data.uid));
+      allow create: if isSignedIn() && (isOwner(incoming().uid) || isCaregiverFor(incoming().uid));
+      allow update, delete: if isSignedIn() && (isOwner(existing().uid) || isCaregiverFor(existing().uid));
+    }
+
+    // 4.1 Medical Vault (Documents)
+    // Supports both subcollection and top-level storage for flexibility
+    match /vault/{docId} {
+      allow read, list: if isSignedIn() && (isOwner(resource.data.userId) || isCaregiverFor(resource.data.userId));
+      allow create: if isSignedIn() && (isOwner(incoming().userId) || isCaregiverFor(incoming().userId));
+      allow update, delete: if isOwner(existing().userId);
+    }
+
+    match /medical_vault/{docId} {
+      allow read, list: if isSignedIn() && (isOwner(resource.data.patientUid) || isCaregiverFor(resource.data.patientUid));
+      allow create: if isSignedIn() && (isOwner(incoming().patientUid) || isCaregiverFor(incoming().patientUid));
+      allow update, delete: if isOwner(existing().patientUid);
+    }
+
+    // 5. Connections (Bidirectional Links)
+    match /connections/{connId} {
+      allow read: if isSignedIn() && (isOwner(resource.data.caregiverId) || isOwner(resource.data.dependentId));
+      allow create: if isSignedIn() && (isOwner(incoming().caregiverId) || isOwner(incoming().dependentId));
+      allow delete: if isSignedIn() && (isOwner(resource.data.caregiverId) || isOwner(resource.data.dependentId));
+    }
+
+    // 6. Safety (Emergency Alerts)
+    match /safety/{alertId} {
+      allow read: if isSignedIn() && (isOwner(resource.data.uid) || isCaregiverFor(resource.data.uid));
+      allow create, update: if isOwner(incoming().uid);
+    }
+
+    // 7. Invite Codes
+    match /inviteCodes/{inviteId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isOwner(incoming().dependentId) || isOwner(existing().dependentId);
+    }
+  }
+}
