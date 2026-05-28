@@ -44,6 +44,7 @@ import MedScheduleSidebar from './MedScheduleSidebar';
 import Login from './Login';
 import Signup from './Signup';
 import MobileToolBar from './MobileToolBar';
+import AppAssistantModal from './AppAssistantModal';
 import { cn } from '../lib/utils';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -395,6 +396,14 @@ export default function Layout() {
         density={density}
         onDensityChange={setDensity}
       />
+
+      {/* In-App Assistive Chatbot for elderly patients and caregivers */}
+      {user && (
+        <AppAssistantModal 
+          onNavigate={setActiveTab} 
+          currentTab={activeTab} 
+        />
+      )}
     </div>
   );
 }
